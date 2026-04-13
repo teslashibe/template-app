@@ -78,9 +78,9 @@ export function Button({
         <Text variant="small" className={cn("font-semibold", textVariantClasses[variant], textClassName)}>
           {children}
         </Text>
-      ) : (
+      ) : !loading ? (
         children
-      )}
+      ) : null}
     </Pressable>
   );
 }
