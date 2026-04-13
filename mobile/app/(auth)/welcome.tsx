@@ -5,6 +5,7 @@ import { useRouter } from "expo-router";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
+import { OTPInput } from "@/components/ui/OTPInput";
 import { Text } from "@/components/ui/Text";
 import { useAuthSession } from "@/providers/AuthSessionProvider";
 
@@ -85,15 +86,11 @@ export default function WelcomeScreen() {
             </View>
           ) : (
             <View className="gap-4">
-              <Input
+              <OTPInput
                 label="Code"
                 value={code}
-                onChangeText={setCode}
-                keyboardType="number-pad"
-                returnKeyType="go"
-                maxLength={6}
-                onSubmitEditing={confirmCode}
-                placeholder="123456"
+                onChange={setCode}
+                onComplete={confirmCode}
               />
               <Button loading={submitting} onPress={confirmCode}>
                 Verify
