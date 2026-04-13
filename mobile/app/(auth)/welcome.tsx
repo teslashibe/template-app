@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, KeyboardAvoidingView, Platform, View } from "react-native";
 import { useRouter } from "expo-router";
 
@@ -9,6 +9,8 @@ import { OTPInput } from "@/components/ui/OTPInput";
 import { Text } from "@/components/ui/Text";
 import { useAuthSession } from "@/providers/AuthSessionProvider";
 
+const RESEND_COOLDOWN_SECONDS = 30;
+
 export default function WelcomeScreen() {
   const router = useRouter();
   const { login, verifyCode } = useAuthSession();
@@ -17,16 +19,41 @@ export default function WelcomeScreen() {
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [cooldown, setCooldown] = useState(0);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearInterval(timerRef.current);
+    };
+  }, []);
+
+  const startCooldown = useCallback(() => {
+    setCooldown(RESEND_COOLDOWN_SECONDS);
+    if (timerRef.current) clearInterval(timerRef.current);
+    timerRef.current = setInterval(() => {
+      setCooldown((prev) => {
+        if (prev <= 1) {
+          if (timerRef.current) clearInterval(timerRef.current);
+          timerRef.current = null;
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+  }, []);
 
   const sendCode = async () => {
     if (!email.trim()) {
       Alert.alert("Email required", "Enter your email address to continue.");
       return;
     }
+    if (cooldown > 0) return;
     setSubmitting(true);
     try {
       await login(email.trim());
       setStep("code");
+      startCooldown();
     } catch (error) {
       const message = error instanceof Error ? error.message : "Failed to send verification code";
       Alert.alert("Unable to send code", message);
@@ -95,8 +122,13 @@ export default function WelcomeScreen() {
               <Button loading={submitting} onPress={confirmCode}>
                 Verify
               </Button>
-              <Button variant="ghost" size="sm" onPress={sendCode}>
-                Resend code
+              <Button
+                variant="ghost"
+                size="sm"
+                disabled={cooldown > 0}
+                onPress={sendCode}
+              >
+                {cooldown > 0 ? `Resend code (${cooldown}s)` : "Resend code"}
               </Button>
             </View>
           )}
