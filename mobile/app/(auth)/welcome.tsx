@@ -73,8 +73,10 @@ export default function WelcomeScreen() {
                 autoCapitalize="none"
                 autoCorrect={false}
                 keyboardType="email-address"
+                returnKeyType="go"
                 value={email}
                 onChangeText={setEmail}
+                onSubmitEditing={sendCode}
                 placeholder="you@example.com"
               />
               <Button loading={submitting} onPress={sendCode}>
@@ -88,7 +90,9 @@ export default function WelcomeScreen() {
                 value={code}
                 onChangeText={setCode}
                 keyboardType="number-pad"
+                returnKeyType="go"
                 maxLength={6}
+                onSubmitEditing={confirmCode}
                 placeholder="123456"
               />
               <Button loading={submitting} onPress={confirmCode}>
