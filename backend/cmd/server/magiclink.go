@@ -22,6 +22,9 @@ func newMagicLinkService(cfg config.Config, pool *pgxpool.Pool, authSvc *auth.Se
 		AppURL:      cfg.AppURL,
 		AppName:     "Template App",
 		FromAddress: cfg.AuthEmailFrom,
+		CodeTTL:     10 * time.Minute,
+		TokenTTL:    30 * 24 * time.Hour,
+		CodeLength:  6,
 	}
 	if cfg.MobileAppScheme != "" {
 		magicCfg.DeepLinkURL = fmt.Sprintf("%s://auth", cfg.MobileAppScheme)

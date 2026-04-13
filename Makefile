@@ -26,7 +26,7 @@ logs: ## Tail Docker logs
 
 dev-db: ## Start postgres + migrations only
 	$(COMPOSE) up -d postgres
-	$(COMPOSE) up migrate --no-deps
+	$(COMPOSE) up migrate
 
 dev: dev-db ## Run API on host + Expo web
 	@trap 'kill 0' EXIT; \
