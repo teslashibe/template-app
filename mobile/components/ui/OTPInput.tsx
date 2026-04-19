@@ -34,8 +34,8 @@ export function OTPInput({ length = 6, value, onChange, onComplete, label, error
   return (
     <View className="w-full gap-2">
       {label ? <Text variant="small">{label}</Text> : null}
-      <Pressable onPress={handlePress}>
-        <View className="flex-row justify-between gap-2">
+      <Pressable onPress={handlePress} style={{ position: "relative" }}>
+        <View className="flex-row justify-between gap-2" pointerEvents="none">
           {digits.map((digit, index) => {
             const isActive = focused && index === Math.min(value.length, length - 1);
             return (
@@ -61,26 +61,29 @@ export function OTPInput({ length = 6, value, onChange, onComplete, label, error
             );
           })}
         </View>
+        <TextInput
+          ref={inputRef}
+          value={value}
+          onChangeText={handleChange}
+          keyboardType="number-pad"
+          maxLength={length}
+          autoComplete="one-time-code"
+          textContentType="oneTimeCode"
+          returnKeyType="go"
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            width: "100%",
+            height: "100%",
+            opacity: 0,
+          }}
+          caretHidden
+          autoFocus={focused}
+        />
       </Pressable>
-      <TextInput
-        ref={inputRef}
-        value={value}
-        onChangeText={handleChange}
-        keyboardType="number-pad"
-        maxLength={length}
-        autoComplete="one-time-code"
-        textContentType="oneTimeCode"
-        returnKeyType="go"
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
-        style={{
-          position: "absolute",
-          opacity: 0,
-          height: 1,
-          width: 1,
-        }}
-        caretHidden
-      />
       {error ? (
         <Text variant="small" className="text-destructive">
           {error}

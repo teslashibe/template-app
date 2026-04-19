@@ -24,6 +24,7 @@ var (
 	ErrUnauthorized = New(http.StatusUnauthorized, "unauthorized")
 	ErrNotFound     = New(http.StatusNotFound, "not found")
 	ErrBadRequest   = New(http.StatusBadRequest, "bad request")
+	ErrForbidden    = New(http.StatusForbidden, "forbidden")
 )
 
 func Handle(c *fiber.Ctx, err error) error {
